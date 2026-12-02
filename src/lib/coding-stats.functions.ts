@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { HANDLES } from "@/data/socials";
+import { discoverReadmeQualifiedProjects } from "./project-discovery.server";
 
 /**
  * Live coding profile stats. Public read-only fetches to third-party APIs.
@@ -19,6 +20,12 @@ export type Repo = {
   updatedAt: string;
 };
 
+export type ReadmeQualifiedProject = Repo & {
+  summary: string;
+  evidence: string[];
+  readmeUrl: string;
+};
+
 export type GithubStats = {
   username: string;
   name: string | null;
@@ -30,6 +37,7 @@ export type GithubStats = {
   url: string;
   topRepos: Repo[];
   recentRepos: Repo[];
+  readmeQualifiedProjects: ReadmeQualifiedProject[];
   events: GithubEvent[];
   lastActiveAt: string | null;
   authenticated: boolean;
@@ -239,6 +247,11 @@ async function fetchGithub(user: string, token?: string): Promise<GithubStats> {
     .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
     .slice(0, 12)
     .map(toRepo);
+  const readmeQualifiedProjects = await discoverReadmeQualifiedProjects(
+    u.login,
+    ownedRepos.map(toRepo),
+    token,
+  );
   return {
     username: u.login,
     name: u.name,
@@ -250,6 +263,7 @@ async function fetchGithub(user: string, token?: string): Promise<GithubStats> {
     url: u.html_url,
     topRepos,
     recentRepos,
+    readmeQualifiedProjects,
     events,
     lastActiveAt: events[0]?.at ?? null,
     authenticated: Boolean(token),

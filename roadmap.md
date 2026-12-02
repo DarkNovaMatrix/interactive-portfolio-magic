@@ -8,4 +8,5 @@
 - [x] Verify type/build output, key page rendering, and mobile menu behavior.
 - [x] Add crawler rules and a route-derived sitemap that excludes owner-only pages.
 - [x] Add page-specific canonical URLs and social metadata where public content routes lacked them.
-- [ ] Define an evidence-based “good project” threshold before AI-generated project descriptions can be published; public repository facts already appear in the live GitHub feeds.
+- [ ] Add README eligibility rules and tests for public repositories.
+- [ ] Generate README-grounded summaries and surface qualified repositories on About and Projects.
